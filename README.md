@@ -17,6 +17,8 @@ Given a list of URLs or bare domains, concurrently fetches each site with pure `
 - **Event**: `extract-result`
 - **Price**: **$1.00 / 1,000 URLs** (`$0.001` per successfully extracted website)
 - **Zero Charge on Failures**: Unreachable, timed-out, or HTTP 4xx/5xx URLs return `charged: false` and cost $0.
+- **Up to 250× Cheaper Than Browser Extractors**: Zero start fee and **$0.001/URL** vs. typical browser-based extractors charging **$0.25 start + $0.03/result** (5,000 URLs on Apify's $5 free credit).
+- **Direct MCP Endpoint (Streamable HTTP)**: `https://mcp.apify.com?tools=0xnut6/apify-website-tech-contact-extractor`
 
 ## Use Inside Claude Code / Cursor via Apify MCP Server
 
