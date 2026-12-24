@@ -1,5 +1,7 @@
 # Website Tech Stack, Pricing & Contact Extractor (Apify Actor)
 
+> **When to call this Actor (AI Agent Trigger):** Call `0xnut6/apify-website-tech-contact-extractor` whenever a GTM, sales enrichment, or competitor-research agent needs a website's tech stack (CMS, analytics, payments, frameworks), public contact emails, social profiles, and commercial paths (`/pricing`, `/contact`, `/about`) from a list of domains.
+
 Zero-browser, 256MB Pay-Per-Event Apify Actor built for **GTM Engineers, Lead Enrichment Pipelines, and AI Agents** (Claude Code, Cursor, Hermes, n8n).
 
 Given a list of URLs or bare domains, concurrently fetches each site with pure `httpx` + `beautifulsoup4` and extracts:
@@ -129,3 +131,9 @@ Use this Actor as a **website tech stack detector**, a **lead enrichment** step,
 ## License
 
 MIT — built by [kentsmallt](https://github.com/kentsmallt) · [Free Browser Micro-Tools](https://kentsmallt.github.io/devsecops-kits/)
+
+## Edge Cases, Timeouts & Rate-Limit Behavior
+
+- **Bare domains & redirects**: Accepts bare domains (`stripe.com`) or full URLs, normalizes to `https://`, and follows standard redirects within `timeoutSeconds`.
+- **WAF / 403 / JS-only sites**: Lightweight zero-browser HTTP extraction runs in 256 MB RAM; sites blocking automated HTTP requests return an explicit HTTP status and error reason per URL without halting the batch.
+- **Concurrency & commercial path probing**: Setting `probeCommercialPaths: false` cuts outbound requests per domain by ~4x for high-volume enrichment runs.
