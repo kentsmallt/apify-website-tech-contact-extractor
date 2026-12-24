@@ -57,6 +57,75 @@ pytest -v
 python3 -m src https://stripe.com
 ```
 
+<!-- growth-wave1-cro -->
+## Example Input & Output (Tech Stack & Contact Extraction)
+
+Use this Actor as a **website tech stack detector**, a **lead enrichment** step, a **B2B contact and social profile extractor**, or a **pricing page finder** for GTM pipelines.
+
+**Input**:
+
+```json
+{
+  "urls": ["https://stripe.com", "apify.com"],
+  "probeCommercialPaths": true,
+  "maxConcurrency": 5
+}
+```
+
+**Example output row** (real run on `https://apify.com`; long strings and arrays shortened with `...`):
+
+```json
+{
+  "url": "https://apify.com",
+  "finalUrl": "https://apify.com",
+  "domain": "apify.com",
+  "status": "ok",
+  "httpStatus": 200,
+  "charged": true,
+  "title": "Apify: Marketplace of ready-to-run tools for AI",
+  "description": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, an...",
+  "techStack": [
+    "Next.js",
+    "React",
+    "... 3 more"
+  ],
+  "commercialLinks": {
+    "pricing": "https://apify.com/enterprise",
+    "docs": "https://docs.apify.com/",
+    "contact": "https://apify.com/contact",
+    "blog": "https://blog.apify.com/",
+    "careers": "https://apify.com/jobs",
+    "llmsTxt": "https://apify.com/llms.txt",
+    "sitemapXml": "https://apify.com/sitemap.xml"
+  },
+  "socialProfiles": {
+    "discord": "https://discord.com/invite/jyEM2PRvMU",
+    "github": "https://github.com/apify/crawlee",
+    "linkedin": "https://linkedin.com/company/apify",
+    "youtube": "https://youtube.com/apify"
+  },
+  "contactEmails": [],
+  "error": null,
+  "extractedAt": "2026-12-24T18:30:54.733795+00:00"
+}
+```
+
+**How to read the output**
+
+| Field | Meaning |
+|---|---|
+| `techStack[]` | Detected technologies (frameworks, CMS, analytics, payments, hosting...) |
+| `commercialLinks` | Discovered pricing, docs, contact, blog, careers, `llms.txt` and sitemap URLs |
+| `socialProfiles` | Public social profile links, excluding share/intent links |
+| `contactEmails[]` | Public business emails found in `mailto:` links or visible text (may be empty) |
+| `title`, `description`, `httpStatus`, `finalUrl` | Page metadata |
+| `charged` | `false` for unreachable or error URLs, which are not billed |
+
+**Related tools**
+- Verify the domains you enrich (MX, SPF, DMARC, disposable, typos): [Bulk Email MX Verifier](https://apify.com/0xnut6/apify-email-mx-verifier)
+- Shopify-specific store, pricing and app-stack intelligence: [Shopify Store Intel](https://apify.com/0xnut6/apify-shopify-store-intel)
+- Competitor positioning briefs: [RivalBrief (free web app)](https://kentsmallt.github.io/rivalbrief/)
+
 ## License
 
 MIT — built by [kentsmallt](https://github.com/kentsmallt) · [Free Browser Micro-Tools](https://kentsmallt.github.io/devsecops-kits/)
