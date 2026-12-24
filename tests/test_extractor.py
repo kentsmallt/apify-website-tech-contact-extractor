@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+async def _mock_public_resolver(_host: str) -> list[str]:
+    return ["93.184.216.34"]
+
+
+
 import asyncio
 import json
 from pathlib import Path
@@ -155,6 +160,7 @@ def test_extract_batch_mock_transport_success_and_probes():
             probe_commercial_paths=True,
             max_concurrency=4,
             transport=transport,
+            resolver=_mock_public_resolver,
         )
     )
     assert len(results) == 4
@@ -209,7 +215,7 @@ def test_extract_batch_handles_timeout_and_exception_uncharged():
         raise httpx.ReadTimeout("Simulated timeout")
 
     transport = httpx.MockTransport(handler)
-    results = asyncio.run(extract_batch(["https://slow.example"], transport=transport))
+    results = asyncio.run(extract_batch(["https://slow.example"], transport=transport, resolver=_mock_public_resolver))
     assert len(results) == 1
     assert results[0]["status"] == "error"
     assert results[0]["charged"] is False
@@ -225,7 +231,7 @@ def test_extract_batch_without_commercial_probes():
 
     transport = httpx.MockTransport(handler)
     results = asyncio.run(
-        extract_batch(["https://plain.example"], probe_commercial_paths=False, transport=transport)
+        extract_batch(["https://plain.example"], probe_commercial_paths=False, transport=transport, resolver=_mock_public_resolver)
     )
     assert results[0]["status"] == "ok"
     assert results[0]["title"] == "Plain Site"
@@ -244,6 +250,84 @@ def test_extract_handles_head_405_fallback_to_get():
         return httpx.Response(404)
 
     transport = httpx.MockTransport(handler)
-    results = asyncio.run(extract_batch(["https://strict.example"], probe_commercial_paths=True, transport=transport))
+    results = asyncio.run(extract_batch(["https://strict.example"], probe_commercial_paths=True, transport=transport, resolver=_mock_public_resolver))
     assert results[0]["status"] == "ok"
     assert results[0]["commercialLinks"]["llmsTxt"] == "https://strict.example/llms.txt"
+
+
+def test_ssrf_guard_blocks_private_metadata_cgnat_ipv6_and_schemes():
+    from src.ssrf_guard import is_public_ip
+
+    assert is_public_ip("93.184.216.34") is True
+    assert is_public_ip("127.0.0.1") is False
+    assert is_public_ip("10.0.0.1") is False
+    assert is_public_ip("169.254.169.254") is False
+    assert is_public_ip("100.64.0.1") is False
+    assert is_public_ip("::ffff:127.0.0.1") is False
+    assert is_public_ip("::ffff:169.254.169.254") is False
+
+    blocked_urls = [
+        "http://127.0.0.1",
+        "http://localhost",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://10.0.0.1",
+        "http://100.64.0.1",
+        "http://[::ffff:127.0.0.1]/",
+        "file:///etc/passwd",
+        "http://user:pass@acmecloud.io/",
+    ]
+    called: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        called.append(str(request.url))
+        if request.url.host == "redir.example":
+            return httpx.Response(302, headers={"location": "http://169.254.169.254/latest/meta-data/"})
+        return httpx.Response(200, text="<html><head><title>Safe Public</title></head><body>Hi</body></html>")
+
+    async def _priv(_host: str) -> list[str]:
+        return ["::ffff:127.0.0.1"]
+
+    res_blocked = asyncio.run(
+        extract_batch(
+            blocked_urls,
+            probe_commercial_paths=False,
+            transport=httpx.MockTransport(handler),
+        )
+    )
+    assert len(res_blocked) == len(blocked_urls)
+    for item in res_blocked:
+        assert item["status"] == "error", f"expected error: {item}"
+        assert item["charged"] is False
+    assert called == [], f"blocked URLs hit transport: {called}"
+
+    res_priv = asyncio.run(
+        extract_batch(
+            ["https://rebind.example"],
+            probe_commercial_paths=False,
+            transport=httpx.MockTransport(handler),
+            resolver=_priv,
+        )
+    )
+    assert res_priv[0]["status"] == "error" and res_priv[0]["charged"] is False
+    assert called == []
+
+    res_redir = asyncio.run(
+        extract_batch(
+            ["https://redir.example"],
+            probe_commercial_paths=False,
+            transport=httpx.MockTransport(handler),
+            resolver=_mock_public_resolver,
+        )
+    )
+    assert res_redir[0]["status"] == "error" and res_redir[0]["charged"] is False
+    assert "169.254.169.254" not in " ".join(called)
+
+    res_ok = asyncio.run(
+        extract_batch(
+            ["https://safe.example"],
+            probe_commercial_paths=False,
+            transport=httpx.MockTransport(handler),
+            resolver=_mock_public_resolver,
+        )
+    )
+    assert res_ok[0]["status"] == "ok" and res_ok[0]["charged"] is True

@@ -11,6 +11,8 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
+from src.ssrf_guard import ResolverFn, SSRFError, assert_safe_url, is_public_ip, safe_request
+
 USER_AGENT = (
     "Mozilla/5.0 (compatible; TechContactExtractor/1.0; "
     "+https://github.com/kentsmallt/apify-website-tech-contact-extractor)"
@@ -73,10 +75,13 @@ def normalize_url(raw: str) -> str | None:
     s = (raw or "").strip()
     if not s:
         return None
+    if "://" in s and not re.match(r"^https?://", s, re.I):
+        return None
     if not re.match(r"^https?://", s, re.I):
         s = "https://" + s
     parsed = urlparse(s)
-    if not parsed.netloc or "." not in parsed.netloc:
+    host = (parsed.hostname or "").strip("[]")
+    if not parsed.netloc or (not host) or ("." not in host and ":" not in host):
         return None
     return s
 
@@ -193,14 +198,20 @@ def extract_commercial_links(soup: BeautifulSoup, base_url: str) -> dict[str, st
     return found
 
 
-async def _probe_path(client: httpx.AsyncClient, origin: str, path: str) -> str | None:
+async def _probe_path(
+    client: httpx.AsyncClient,
+    origin: str,
+    path: str,
+    *,
+    resolver: ResolverFn | None = None,
+) -> str | None:
     target = f"{origin}{path}"
     try:
-        resp = await client.head(target)
+        resp = await safe_request(client, "HEAD", target, resolver=resolver)
         if 200 <= resp.status_code < 300:
             return target
         if resp.status_code == 405:
-            resp2 = await client.get(target)
+            resp2 = await safe_request(client, "GET", target, resolver=resolver)
             if 200 <= resp2.status_code < 300:
                 return target
     except Exception:
@@ -213,6 +224,7 @@ async def extract_single(
     client: httpx.AsyncClient,
     *,
     probe_commercial_paths: bool = True,
+    resolver: ResolverFn | None = None,
 ) -> dict[str, Any]:
     """Fetch one website and extract tech stack, commercial links, socials, emails & metadata."""
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -237,7 +249,7 @@ async def extract_single(
 
     domain = urlparse(norm).netloc.lower().lstrip("www.")
     try:
-        resp = await client.get(norm)
+        resp = await safe_request(client, "GET", norm, resolver=resolver)
         http_status = resp.status_code
         final_url = str(resp.url)
         if http_status >= 400:
@@ -284,10 +296,10 @@ async def extract_single(
             probe_keys = []
             if "llmsTxt" not in commercial_links:
                 probe_keys.append("llmsTxt")
-                probe_tasks.append(_probe_path(client, origin, "/llms.txt"))
+                probe_tasks.append(_probe_path(client, origin, "/llms.txt", resolver=resolver))
             if "sitemapXml" not in commercial_links:
                 probe_keys.append("sitemapXml")
-                probe_tasks.append(_probe_path(client, origin, "/sitemap.xml"))
+                probe_tasks.append(_probe_path(client, origin, "/sitemap.xml", resolver=resolver))
             if probe_tasks:
                 probed = await asyncio.gather(*probe_tasks)
                 for key, found_url in zip(probe_keys, probed):
@@ -336,6 +348,7 @@ async def extract_batch(
     max_concurrency: int = 5,
     timeout_seconds: float = 12.0,
     transport: httpx.AsyncBaseTransport | None = None,
+    resolver: ResolverFn | None = None,
 ) -> list[dict[str, Any]]:
     """Concurrently extract tech stack, commercial links, socials, and emails for a batch of URLs."""
     sem = asyncio.Semaphore(max(1, min(max_concurrency, 20)))
@@ -343,7 +356,7 @@ async def extract_batch(
 
     client_kwargs: dict[str, Any] = {
         "headers": {"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"},
-        "follow_redirects": True,
+        "follow_redirects": False,
         "timeout": timeout,
     }
     if transport is not None:
@@ -352,6 +365,11 @@ async def extract_batch(
     async with httpx.AsyncClient(**client_kwargs) as client:
         async def _worker(u: str) -> dict[str, Any]:
             async with sem:
-                return await extract_single(u, client, probe_commercial_paths=probe_commercial_paths)
+                return await extract_single(
+                    u,
+                    client,
+                    probe_commercial_paths=probe_commercial_paths,
+                    resolver=resolver,
+                )
 
         return list(await asyncio.gather(*(_worker(u) for u in urls)))
