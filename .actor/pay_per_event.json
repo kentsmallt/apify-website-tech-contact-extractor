@@ -1,0 +1,7 @@
+{
+  "extract-result": {
+    "eventTitle": "Completed Website Tech Stack & Contact Extraction",
+    "eventDescription": "Charged only when a target URL responds and produces a structured tech stack, commercial link, social profile, and contact extraction record. Failed or unreachable URLs are $0.",
+    "eventPriceUsd": 0.001
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://apify.com/schemas/v1/output.json",
+  "actorOutputSchemaVersion": 1,
+  "title": "Output schema of Website Tech Stack, Pricing & Contact Extractor",
+  "description": "One structured enrichment record per website, stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Website tech stack & contact extraction results",
+      "description": "Per-URL enrichment: detected tech stack, commercial links (/pricing, /docs, /careers, /blog, /llms.txt, /sitemap.xml), public social profiles, public contact emails, and page metadata.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

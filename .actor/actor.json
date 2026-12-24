@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "website-tech-contact-extractor",
+  "title": "Website Tech Stack, Pricing & Contact Extractor",
+  "description": "Zero-browser GTM Engineer & AI Agent utility: concurrently extract website tech stack fingerprints (Next.js, React, Vue, Shopify, WordPress, Webflow, Stripe, Cloudflare, GA4, PostHog, Intercom, HubSpot, Tailwind), commercial links (/pricing, /docs, /careers, /blog, /llms.txt, /sitemap.xml), public social profiles, and verified business contact emails. 256MB, Pay-Per-Event ($1.00 / 1,000 URLs).",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512
+}
