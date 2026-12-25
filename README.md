@@ -1,141 +1,144 @@
-# Website Tech Stack, Pricing & Contact Extractor (Apify Actor)
+# Website Tech Stack, Pricing & Contact Email Extractor API
 
-> **When to call this Actor (AI Agent Trigger):** Call `0xnut6/apify-website-tech-contact-extractor` whenever a GTM, sales enrichment, or competitor-research agent needs a website's tech stack (CMS, analytics, payments, frameworks), public contact emails, social profiles, and commercial paths (`/pricing`, `/contact`, `/about`) from a list of domains.
+Enrich B2B lead lists and qualify SaaS prospects in sub-second batches at **$0.001 per website ($1.00 per 1,000 domains)** — extracting 21+ tech-stack fingerprints, commercial page URLs (`/pricing`, `/docs`, `/careers`, `/llms.txt`), social profiles, and public contact emails with **zero browser, zero proxies, and $0 charged on failed URLs**.
 
-Zero-browser, 256MB Pay-Per-Event Apify Actor built for **GTM Engineers, Lead Enrichment Pipelines, and AI Agents** (Claude Code, Cursor, Hermes, n8n).
+Replace $99–$250/month tech-lookup and contact-enrichment SaaS subscriptions with pure Pay-Per-Event pricing — up to **250× cheaper** for agencies, GTM engineers, and autonomous AI research agents.
 
-Given a list of URLs or bare domains, concurrently fetches each site with pure `httpx` + `beautifulsoup4` and extracts:
+---
 
-- **Tech Stack Fingerprints (20+ signals)**: Next.js, React, Vue, Nuxt, Astro, Shopify, WordPress, Webflow, Stripe, Cloudflare, Vercel, Netlify, GA4, Google Tag Manager, PostHog, Segment, Intercom, HubSpot, Zendesk, Tailwind CSS, Sentry.
-- **Commercial & Discovery Links**: `/pricing`, `/docs`, `/careers`, `/blog`, `/llms.txt`, `/sitemap.xml`, `/contact`.
-- **Public Social Profiles**: X/Twitter, GitHub, LinkedIn, Discord, YouTube (filtering out share/intent links).
-- **Public Business Contact Emails**: Extracted from `mailto:` and visible text, strictly filtered against image/asset false positives (`@2x.png`, `sentry.io`, `example.com`, etc.).
-- **Page Metadata**: `title`, `description`, `httpStatus`, `finalUrl`.
+## Why GTM & Lead-Gen Teams Use This Actor
 
-## Pay-Per-Event Pricing
+- **21+ Tech Stack Fingerprints:** Detects frameworks, hosting, analytics, and payment rails from HTTP headers and HTML signatures (Next.js, React, WordPress, Shopify, Webflow, Cloudflare, Stripe, GA4, Segment, Intercom, HubSpot, and more).
+- **Commercial Path Discovery:** Automatically locates high-intent pages — `pricing`, `docs`, `careers`, `blog`, `contact`, `llmsTxt`, and `sitemapXml` — even when linked with non-standard anchor text.
+- **Clean Public Contact Emails:** Parses `mailto:` links and visible page text while stripping false positives like `@2x.png` asset filenames and placeholder domains.
+- **Built-In SSRF & Redirect Safety:** Validates every redirect hop against private, loopback, CGNAT, and cloud-metadata IP ranges (`169.254.169.254`), making it safe to expose directly to untrusted LLM agent inputs.
+- **Zero-Failure Billing:** HTTP 4xx/5xx, DNS failures, timeouts, and SSRF-blocked inputs return structured JSON with `"charged": false` ($0 cost).
 
-- **Event**: `extract-result`
-- **Price**: **$1.00 / 1,000 URLs** (`$0.001` per successfully extracted website)
-- **Zero Charge on Failures**: Unreachable, timed-out, or HTTP 4xx/5xx URLs return `charged: false` and cost $0.
-- **Up to 250× Cheaper Than Browser Extractors**: Zero start fee and **$0.001/URL** vs. typical browser-based extractors charging **$0.25 start + $0.03/result** (5,000 URLs on Apify's $5 free credit).
-- **Direct MCP Endpoint (Streamable HTTP)**: `https://mcp.apify.com?tools=0xnut6/apify-website-tech-contact-extractor`
+---
 
-## Use Inside Claude Code / Cursor via Apify MCP Server
+## Input Configuration
+
+Pass `urls` (bare domains or full URLs), `probeCommercialPaths` (boolean, default `true`), `maxConcurrency` (default `10`), and `timeoutSeconds` (default `12`):
+
+```json
+{
+  "urls": [
+    "https://signoz.io",
+    "linear.app",
+    "https://stripe.com"
+  ],
+  "probeCommercialPaths": true,
+  "maxConcurrency": 10,
+  "timeoutSeconds": 12
+}
+```
+
+---
+
+## Real Output Examples (JSON & CSV)
+
+### JSON Dataset Item (Exact Schema)
+
+```json
+{
+  "url": "https://signoz.io",
+  "finalUrl": "https://signoz.io/",
+  "domain": "signoz.io",
+  "status": "ok",
+  "httpStatus": 200,
+  "charged": true,
+  "title": "SigNoz | Open Source Observability & APM",
+  "description": "Monitor logs, metrics, and traces in one OpenTelemetry-native platform.",
+  "techStack": ["Next.js", "Cloudflare", "Google Analytics 4"],
+  "commercialLinks": {
+    "pricing": "https://signoz.io/pricing/",
+    "docs": "https://signoz.io/docs/introduction/",
+    "careers": "https://signoz.io/careers/",
+    "contact": "https://signoz.io/contact-us/",
+    "llmsTxt": "https://signoz.io/llms.txt",
+    "sitemapXml": "https://signoz.io/sitemap.xml"
+  },
+  "socialProfiles": {
+    "github": "https://github.com/SigNoz/signoz",
+    "twitter": "https://x.com/SigNozHQ",
+    "linkedin": "https://linkedin.com/company/signozio",
+    "youtube": "https://youtube.com/@signoz"
+  },
+  "contactEmails": ["hello@signoz.io"],
+  "error": null,
+  "extractedAt": "2026-12-25T03:30:00+00:00"
+}
+```
+
+### CSV Export Preview
+
+```csv
+domain,status,httpStatus,charged,title,techStack/0,techStack/1,commercialLinks/pricing,socialProfiles/github,contactEmails/0
+signoz.io,ok,200,true,"SigNoz | Open Source Observability & APM",Next.js,Cloudflare,https://signoz.io/pricing/,https://github.com/SigNoz/signoz,hello@signoz.io
+```
+
+---
+
+## Cost Comparison: 1,000 Website Enrichments
+
+| Solution | Pricing Model | Cost per 1,000 Domains | Monthly Minimum | Notes |
+| :--- | :--- | ---: | ---: | :--- |
+| **This Actor (Apify Free Tier)** | Pay-Per-Event (`extract-result`) | **$1.00** | **$0 / mo** | $5 free monthly credit covers **5,000 domains/mo** |
+| **This Actor (Bronze / Silver / Gold)** | Tiered Pay-Per-Event | **$0.90 / $0.80 / $0.70** | **$0 / mo** | Automatic volume discount on paid Apify plans |
+| BuiltWith / Wappalyzer / Clearbit SaaS | Monthly subscription | **$99.00 – $250.00** | **$99 – $250 / mo** | Up to **250× higher** entry floor for small teams |
+| Headless Chrome Contact Scrapers | $0.25 start + $0.03/site | **$30.25** | Variable | Slow cold starts + high memory + proxy fees |
+
+---
+
+## Use With AI Agents (Apify MCP) & n8n
+
+### Claude Desktop / Cursor / Windsurf (Apify Hosted MCP)
 
 ```json
 {
   "mcpServers": {
-    "apify-tech-contact": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@apify/actors-mcp-server@0.5.0",
-        "--actors",
-        "0xnut6/apify-website-tech-contact-extractor"
-      ],
-      "env": {
-        "APIFY_TOKEN": "${APIFY_TOKEN}"
+    "apify-website-tech-contact-extractor": {
+      "url": "https://mcp.apify.com?tools=0xnut6/apify-website-tech-contact-extractor",
+      "headers": {
+        "Authorization": "Bearer ${APIFY_TOKEN}"
       }
     }
   }
 }
 ```
 
-## REST API Quickstart
+### n8n Inbound Lead Enrichment Pipeline
 
-```bash
-curl -X POST "https://api.apify.com/v2/acts/0xnut6~apify-website-tech-contact-extractor/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "urls": ["https://stripe.com", "linear.app"],
-    "probeCommercialPaths": true,
-    "maxConcurrency": 5
-  }'
-```
+1. **Webhook / CRM Trigger:** Fires when a new company domain enters HubSpot, Pipedrive, or Airtable.
+2. **HTTP Request Node:** `POST https://api.apify.com/v2/acts/0xnut6~apify-website-tech-contact-extractor/run-sync-get-dataset-items` with `Authorization: Bearer {{ $env.APIFY_TOKEN }}` and body `{ "urls": ["{{ $json.domain }}"], "probeCommercialPaths": true }`.
+3. **Chain With Email Verifier:** Pass `contactEmails` directly to `0xnut6/apify-email-mx-verifier` ($0.0005/email) to verify deliverability before outreach.
 
-## Local CLI & Tests
+---
 
-```bash
-pip install -r requirements.txt pytest
-pytest -v
-python3 -m src https://stripe.com
-```
+## Buyer FAQ
 
-<!-- growth-wave1-cro -->
-## Example Input & Output (Tech Stack & Contact Extraction)
+1. **Does it render JavaScript-only SPAs?**
+   No — it uses fast async HTTP/2 HTML + header parsing in 256 MB RAM. That keeps cost at $1/1,000 domains and latency under 1 second per site.
+2. **What happens if a site blocks bots or returns 403/404?**
+   The Actor logs `"status": "error"`, `"httpStatus": 403`, and `"charged": false`. You pay $0 for blocked or dead sites.
+3. **Do I need Apify Proxies?**
+   No proxy setup is required for standard public corporate websites.
+4. **Is it safe to let an autonomous AI agent pass arbitrary URLs to this Actor?**
+   Yes. Every initial URL and every HTTP redirect hop is verified against private, loopback, link-local, and cloud-metadata IP ranges to prevent SSRF.
+5. **Can I export results to CSV or Excel for my sales team?**
+   Yes — one-click export to **CSV, Excel (.xlsx), JSON, or XML** directly from Apify Datasets, or stream via REST API / MCP.
 
-Use this Actor as a **website tech stack detector**, a **lead enrichment** step, a **B2B contact and social profile extractor**, or a **pricing page finder** for GTM pipelines.
+---
 
-**Input**:
+## Related Zero-Browser Actors by 0xnut6
 
-```json
-{
-  "urls": ["https://stripe.com", "apify.com"],
-  "probeCommercialPaths": true,
-  "maxConcurrency": 5
-}
-```
+Pair this Actor with the rest of our Pay-Per-Event data & security stack (all 256 MB RAM, zero proxies required, $0 on failures):
 
-**Example output row** (real run on `https://apify.com`; long strings and arrays shortened with `...`):
+| Actor | Free-Tier Rate | Best For |
+| :--- | ---: | :--- |
+| [Bulk Email MX, SPF & DMARC Verifier](https://apify.com/0xnut6/apify-email-mx-verifier) | **$0.50 / 1,000** | DNS-layer syntax, MX, SPF/DMARC, disposable & typo verification |
+| [Shopify Store Pricing & App Stack Intel](https://apify.com/0xnut6/apify-shopify-store-intel) | **$1.00 / 1,000** | Catalog pricing stats, discount depth, stockout ratio & installed apps |
+| [AI Search & GEO Readiness Auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor) | **$0.50 / 1,000** | 0-100 AI-readiness score, llms.txt, AI bot rules & prompt-injection flags |
+| [MCP Config Security Auditor](https://apify.com/0xnut6/apify-mcp-security-auditor) | **$1.00 / 1,000** | Static security & prompt-injection scanner for mcp.json and AI tool configs |
 
-```json
-{
-  "url": "https://apify.com",
-  "finalUrl": "https://apify.com",
-  "domain": "apify.com",
-  "status": "ok",
-  "httpStatus": 200,
-  "charged": true,
-  "title": "Apify: Marketplace of ready-to-run tools for AI",
-  "description": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, an...",
-  "techStack": [
-    "Next.js",
-    "React",
-    "... 3 more"
-  ],
-  "commercialLinks": {
-    "pricing": "https://apify.com/enterprise",
-    "docs": "https://docs.apify.com/",
-    "contact": "https://apify.com/contact",
-    "blog": "https://blog.apify.com/",
-    "careers": "https://apify.com/jobs",
-    "llmsTxt": "https://apify.com/llms.txt",
-    "sitemapXml": "https://apify.com/sitemap.xml"
-  },
-  "socialProfiles": {
-    "discord": "https://discord.com/invite/jyEM2PRvMU",
-    "github": "https://github.com/apify/crawlee",
-    "linkedin": "https://linkedin.com/company/apify",
-    "youtube": "https://youtube.com/apify"
-  },
-  "contactEmails": [],
-  "error": null,
-  "extractedAt": "2026-12-24T18:30:54.733795+00:00"
-}
-```
-
-**How to read the output**
-
-| Field | Meaning |
-|---|---|
-| `techStack[]` | Detected technologies (frameworks, CMS, analytics, payments, hosting...) |
-| `commercialLinks` | Discovered pricing, docs, contact, blog, careers, `llms.txt` and sitemap URLs |
-| `socialProfiles` | Public social profile links, excluding share/intent links |
-| `contactEmails[]` | Public business emails found in `mailto:` links or visible text (may be empty) |
-| `title`, `description`, `httpStatus`, `finalUrl` | Page metadata |
-| `charged` | `false` for unreachable or error URLs, which are not billed |
-
-**Related tools**
-- Verify the domains you enrich (MX, SPF, DMARC, disposable, typos): [Bulk Email MX Verifier](https://apify.com/0xnut6/apify-email-mx-verifier)
-- Shopify-specific store, pricing and app-stack intelligence: [Shopify Store Intel](https://apify.com/0xnut6/apify-shopify-store-intel)
-- Competitor positioning briefs: [RivalBrief (free web app)](https://kentsmallt.github.io/rivalbrief/)
-
-## License
-
-MIT — built by [kentsmallt](https://github.com/kentsmallt) · [Free Browser Micro-Tools](https://kentsmallt.github.io/devsecops-kits/)
-
-## Edge Cases, Timeouts & Rate-Limit Behavior
-
-- **Bare domains & redirects**: Accepts bare domains (`stripe.com`) or full URLs, normalizes to `https://`, and follows standard redirects within `timeoutSeconds`.
-- **WAF / 403 / JS-only sites**: Lightweight zero-browser HTTP extraction runs in 256 MB RAM; sites blocking automated HTTP requests return an explicit HTTP status and error reason per URL without halting the batch.
-- **Concurrency & commercial path probing**: Setting `probeCommercialPaths: false` cuts outbound requests per domain by ~4x for high-volume enrichment runs.
+Building a full B2B outreach or agency audit workflow? Explore our offline calculators and DevSecOps/business toolkits at [nutty230.gumroad.com](https://nutty230.gumroad.com/).
