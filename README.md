@@ -6,6 +6,25 @@ Replace $99–$250/month tech-lookup and contact-enrichment SaaS subscriptions w
 
 ---
 
+## For AI Agents & MCP Clients
+
+- **Hosted MCP Endpoint (Claude, Cursor, Windsurf, LangChain, n8n):**
+  ```text
+  https://mcp.apify.com?tools=0xnut6/apify-website-tech-contact-extractor
+  ```
+- **Apify Store Page:** [apify.com/0xnut6/apify-website-tech-contact-extractor](https://apify.com/0xnut6/apify-website-tech-contact-extractor)
+- **Pay-Per-Event Pricing:** **$0.0010 / `extract-result` ($1.00 / 1,000 websites)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
+- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`05-website-tech-contact-extractor.json`).
+- **Quick JSON Input Example:**
+  ```json
+  {
+  "urls": ["https://marginlumen.com"]
+}
+  ```
+
+---
+
+
 ## Why GTM & Lead-Gen Teams Use This Actor
 
 - **21+ Tech Stack Fingerprints:** Detects frameworks, hosting, analytics, and payment rails from HTTP headers and HTML signatures (Next.js, React, WordPress, Shopify, Webflow, Cloudflare, Stripe, GA4, Segment, Intercom, HubSpot, and more).
@@ -142,3 +161,12 @@ Pair this Actor with the rest of our Pay-Per-Event data & security stack (all 25
 | [MCP Config Security Auditor](https://apify.com/0xnut6/apify-mcp-security-auditor) | **$1.00 / 1,000** | Static security & prompt-injection scanner for mcp.json and AI tool configs |
 
 Building a full B2B outreach or agency audit workflow? Explore our offline calculators and DevSecOps/business toolkits at [nutty230.gumroad.com](https://nutty230.gumroad.com/).
+
+---
+
+## Built by Kent (@0xnut6) — Official Links & Trust Verification
+
+- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
+- **All 5 Public Apify Actors:** [apify.com/0xnut6](https://apify.com/0xnut6) · **Free n8n Templates:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/)
+- **Related One-Time Pro Kits on Gumroad:** [RivalBrief Pro ($9)](https://nutty230.gumroad.com/l/rivalbrief-pro) · [E-Commerce Profit & CRO Kit ($19)](https://nutty230.gumroad.com/l/ecommerce-profit-cro-kit) · [All kits at nutty230.gumroad.com](https://nutty230.gumroad.com/)
+- **Verify Builder Identity:** [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6) (Ex-Acer mobile firmware R&D engineer)
