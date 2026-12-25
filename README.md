@@ -1,4 +1,4 @@
-# Website Tech Stack, Pricing & Contact Email Extractor API
+# Website Email & Contact Extractor + Tech Stack Detector ($1 / 1K)
 
 Enrich B2B lead lists and qualify SaaS prospects in sub-second batches at **$0.001 per website ($1.00 per 1,000 domains)** — extracting 21+ tech-stack fingerprints, commercial page URLs (`/pricing`, `/docs`, `/careers`, `/llms.txt`), social profiles, and public contact emails with **zero browser, zero proxies, and $0 charged on failed URLs**.
 
@@ -14,7 +14,7 @@ Replace $99–$250/month tech-lookup and contact-enrichment SaaS subscriptions w
   ```
 - **Apify Store Page:** [apify.com/0xnut6/apify-website-tech-contact-extractor](https://apify.com/0xnut6/apify-website-tech-contact-extractor)
 - **Pay-Per-Event Pricing:** **$0.0010 / `extract-result` ($1.00 / 1,000 websites)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
-- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`05-website-tech-contact-extractor.json`).
+- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`03-website-tech-contact-extractor-n8n.json`).
 - **Quick JSON Input Example:**
   ```json
   {
@@ -164,9 +164,15 @@ Building a full B2B outreach or agency audit workflow? Explore our offline calcu
 
 ---
 
+## Need Done-For-You Lead Hygiene or n8n Enrichment Setup in 24 Hours?
+
+Prefer a turnkey deliverable? Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **$79** n8n 2-App Automation Setup (24h) · **$99** 1,000-Lead Email DNS/MX/SPF/DMARC Hygiene Audit (24h) · **$149** Shopify True Net Margin + 3-Competitor Pricing Snapshot (48h). Pay only after scope confirmation.
+
+---
+
 ## Built by Kent (@0xnut6) — Official Links & Trust Verification
 
-- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
+- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) · [Fixed-Price Services ($79/$99/$149)](https://marginlumen.com/services/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
 - **All 5 Public Apify Actors:** [apify.com/0xnut6](https://apify.com/0xnut6) · **Free n8n Templates:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/)
 - **Related One-Time Pro Kits on Gumroad:** [RivalBrief Pro ($9)](https://nutty230.gumroad.com/l/rivalbrief-pro) · [E-Commerce Profit & CRO Kit ($19)](https://nutty230.gumroad.com/l/ecommerce-profit-cro-kit) · [All kits at nutty230.gumroad.com](https://nutty230.gumroad.com/)
 - **Verify Builder Identity:** [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6) (Ex-Acer mobile firmware R&D engineer)
