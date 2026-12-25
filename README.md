@@ -164,9 +164,9 @@ Building a full B2B outreach or agency audit workflow? Explore our offline calcu
 
 ---
 
-## Need Done-For-You Lead Hygiene or n8n Enrichment Setup in 24 Hours?
+## Need Done-For-You 24h Delivery?
 
-Prefer a turnkey deliverable? Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **$79** n8n 2-App Automation Setup (24h) · **$99** 1,000-Lead Email DNS/MX/SPF/DMARC Hygiene Audit (24h) · **$149** Shopify True Net Margin + 3-Competitor Pricing Snapshot (48h). Pay only after scope confirmation.
+Prefer a turnkey deliverable? Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **[$79 n8n 2-App Automation Setup (24h)](https://marginlumen.com/services/#n8n)** · **[$99 1,000-Lead Email DNS/MX/SPF/DMARC Hygiene Audit (24h)](https://marginlumen.com/services/#lead-hygiene)** · **[$149 Shopify True Net Margin + 3-Competitor Snapshot (48h)](https://marginlumen.com/services/#shopify-margin)**. 100% money-back SLA if we miss the delivery window.
 
 ---
 
